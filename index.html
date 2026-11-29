@@ -214,12 +214,19 @@
     .card-cover .cover-header {
       position: absolute;
       top: 140px; left: 125px; right: 125px;
-      display: flex; justify-content: space-between; align-items: flex-start;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
       font-family: var(--font-myeongjo); font-size: 28px; color: var(--card-text);
       letter-spacing: 1px;
     }
 
-    .card-cover .cover-header .category-text { white-space: nowrap; }
+    .card-cover .cover-header .handle-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .card-cover .cover-header .category-text { white-space: nowrap; flex-shrink: 0; }
 
     .card-cover .cover-title-wrap {
       position: absolute;
@@ -335,6 +342,11 @@
     </div>
 
     <div class="form-group">
+      <label for="handleInput">상단 좌측 계정 핸들</label>
+      <input type="text" id="handleInput" value="@AUTHOR.YONG" placeholder="@AUTHOR.YONG 또는 @gitdeulda">
+    </div>
+
+    <div class="form-group">
       <label for="categoryInput">상단 카테고리 문구</label>
       <input type="text" id="categoryInput" value="짧은 생각">
     </div>
@@ -359,6 +371,7 @@
 
   <script>
     (function() {
+      const DEFAULT_HANDLE = '@AUTHOR.YONG';
       let currentTheme = 'dark'; // 'dark' 또는 'light'
 
       try {
@@ -401,6 +414,21 @@
           dateInput.value = getFormattedDate();
         }
 
+        const handleInput = document.getElementById('handleInput');
+        if (handleInput) {
+          try {
+            const savedHandle = localStorage.getItem('gdd_card_handle');
+            if (savedHandle !== null) {
+              handleInput.value = savedHandle;
+            }
+          } catch(e){}
+
+          handleInput.addEventListener('input', () => {
+            try { localStorage.setItem('gdd_card_handle', handleInput.value); } catch(e){}
+            renderCards();
+          });
+        }
+
         // 테마 버튼 이벤트
         const btnDark = document.getElementById('btnDark');
         const btnLight = document.getElementById('btnLight');
@@ -439,6 +467,8 @@
           paragraphs = ['{제목 입력 칸입니다.}', '{본문 내용을 입력해 주세요.}'];
         }
 
+        const handleEl = document.getElementById('handleInput');
+        const handle = handleEl ? handleEl.value : DEFAULT_HANDLE;
         const category = (document.getElementById('categoryInput') || {}).value || '짧은 생각';
         const subtextRaw = (document.getElementById('subtextInput') || {}).value || '';
         const formattedSubtext = formatSubtext(subtextRaw);
@@ -452,7 +482,7 @@
         coverCard.className = 'card-preview card-cover';
         coverCard.innerHTML = `
           <div class="cover-header">
-            <span>@AUTHOR.YONG</span>
+            <span class="handle-text">${handle}</span>
             <span class="category-text">${category}</span>
           </div>
           <div class="cover-title-wrap">
